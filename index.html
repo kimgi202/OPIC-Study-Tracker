@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OPIC노잼 50강 스터디 트래커</title>
+<link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+  :root{
+    --ink:#18223B;
+    --paper:#FAF7F1;
+    --card:#FFFFFF;
+    --coral:#FF5E3A;
+    --blue:#3B82F6;
+    --amber:#F5A623;
+    --teal:#12B58C;
+    --slate:#6B7385;
+    --line:#ECE6DA;
+    --line2:#E2DBCC;
+    --shadow:0 1px 2px rgba(24,34,59,.04), 0 6px 20px rgba(24,34,59,.06);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    font-family:'Pretendard','Pretendard Variable',-apple-system,BlinkMacSystemFont,system-ui,sans-serif;
+    background:var(--paper);
+    color:var(--ink);
+    line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+    padding:0 0 80px;
+  }
+  .wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+  .tnum{font-variant-numeric:tabular-nums;font-feature-settings:"tnum"}
+
+  /* Header */
+  header{padding:38px 0 22px}
+  .eyebrow{
+    font-size:12.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;
+    color:var(--coral);margin-bottom:8px;
+  }
+  h1{font-size:30px;font-weight:800;letter-spacing:-.02em;line-height:1.15}
+  h1 .dim{color:var(--slate);font-weight:700}
+
+  /* Dashboard */
+  .dash{
+    background:var(--card);border:1px solid var(--line);border-radius:18px;
+    box-shadow:var(--shadow);padding:24px;margin-top:20px;
+    display:grid;grid-template-columns:auto 1fr;gap:28px;align-items:center;
+  }
+  .ring-wrap{display:flex;flex-direction:column;align-items:center;gap:6px}
+  .ring{position:relative;width:128px;height:128px}
+  .ring svg{transform:rotate(-90deg)}
+  .ring .pct{
+    position:absolute;inset:0;display:flex;flex-direction:column;
+    align-items:center;justify-content:center;
+  }
+  .ring .pct b{font-size:30px;font-weight:800;letter-spacing:-.03em}
+  .ring .pct span{font-size:11px;color:var(--slate);font-weight:600;margin-top:-2px}
+  .ring-label{font-size:12px;color:var(--slate);font-weight:600}
+
+  .bars{display:flex;flex-direction:column;gap:14px;min-width:0}
+  .bar-row .top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}
+  .bar-row .top .name{font-size:13.5px;font-weight:700;display:flex;align-items:center;gap:7px}
+  .bar-row .top .dot{width:9px;height:9px;border-radius:50%}
+  .bar-row .top .val{font-size:12.5px;color:var(--slate);font-weight:600}
+  .track{height:9px;border-radius:6px;background:#F0EBE0;overflow:hidden}
+  .fill{height:100%;border-radius:6px;width:0;transition:width .6s cubic-bezier(.22,1,.36,1)}
+
+  /* Meta strip */
+  .meta{
+    display:flex;flex-wrap:wrap;gap:12px;margin-top:16px;
+  }
+  .chip-stat{
+    background:var(--card);border:1px solid var(--line);border-radius:13px;
+    padding:13px 16px;display:flex;flex-direction:column;gap:2px;flex:1;min-width:140px;
+    box-shadow:var(--shadow);
+  }
+  .chip-stat .k{font-size:11.5px;color:var(--slate);font-weight:600}
+  .chip-stat .v{font-size:21px;font-weight:800;letter-spacing:-.02em;line-height:1.1}
+  .chip-stat .v small{font-size:13px;font-weight:600;color:var(--slate)}
+  .chip-stat input{
+    border:none;background:transparent;font-family:inherit;font-size:15px;font-weight:700;
+    color:var(--ink);width:100%;padding:2px 0;border-bottom:1.5px dashed var(--line2);
+  }
+  .chip-stat input:focus{outline:none;border-bottom-color:var(--coral)}
+  .chip-stat select{
+    border:none;background:transparent;font-family:inherit;font-size:18px;font-weight:800;
+    color:var(--ink);cursor:pointer;
+  }
+  .pace{
+    margin-top:14px;background:#FFF3EE;border:1px solid #FFD9CC;border-radius:13px;
+    padding:13px 16px;font-size:14px;font-weight:600;color:#B8401F;
+    display:flex;align-items:center;gap:9px;
+  }
+  .pace.ok{background:#EAFBF5;border-color:#BFEFE0;color:#0A7D5F}
+
+  /* Controls */
+  .controls{
+    display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:26px 0 14px;
+  }
+  .filters{display:flex;flex-wrap:wrap;gap:7px}
+  .filter{
+    border:1px solid var(--line2);background:var(--card);border-radius:999px;
+    padding:7px 14px;font-size:13px;font-weight:600;color:var(--slate);cursor:pointer;
+    font-family:inherit;transition:.15s;
+  }
+  .filter:hover{border-color:var(--ink)}
+  .filter.active{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .spacer{flex:1}
+  .ghost{
+    border:1px solid var(--line2);background:var(--card);border-radius:10px;
+    padding:8px 13px;font-size:12.5px;font-weight:600;color:var(--ink);cursor:pointer;
+    font-family:inherit;transition:.15s;
+  }
+  .ghost:hover{border-color:var(--ink)}
+  .ghost.danger:hover{border-color:var(--coral);color:var(--coral)}
+
+  /* Lecture grid */
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+  .lec{
+    background:var(--card);border:1px solid var(--line);border-radius:14px;
+    padding:14px 15px;box-shadow:var(--shadow);transition:.15s;
+    border-left:4px solid var(--line2);
+  }
+  .lec[data-s="1"]{border-left-color:var(--blue)}
+  .lec[data-s="2"]{border-left-color:var(--amber)}
+  .lec[data-s="3"]{border-left-color:var(--teal)}
+  .lec.star-on{box-shadow:0 0 0 1.5px var(--coral), var(--shadow)}
+  .lec .head{display:flex;align-items:flex-start;gap:10px}
+  .num{
+    font-size:12px;font-weight:800;color:var(--slate);background:#F2EDE2;
+    border-radius:7px;padding:3px 8px;flex-shrink:0;letter-spacing:-.01em;
+  }
+  .title-in{
+    flex:1;border:none;background:transparent;font-family:inherit;font-size:14.5px;
+    font-weight:700;color:var(--ink);padding:2px 0;min-width:0;
+  }
+  .title-in:focus{outline:none}
+  .title-in::placeholder{color:#BBB3A4;font-weight:600}
+  .star{
+    background:none;border:none;cursor:pointer;font-size:17px;line-height:1;
+    flex-shrink:0;filter:grayscale(1) opacity(.35);transition:.15s;padding:0;
+  }
+  .star:hover{filter:grayscale(.4) opacity(.7)}
+  .lec.star-on .star{filter:none}
+  .lec .foot{display:flex;align-items:center;gap:8px;margin-top:11px}
+  .status{
+    border:none;cursor:pointer;font-family:inherit;font-size:12.5px;font-weight:700;
+    border-radius:9px;padding:7px 12px;color:#fff;flex:1;text-align:left;
+    display:flex;align-items:center;gap:7px;transition:.15s;
+  }
+  .status[data-s="0"]{background:#A9A293}
+  .status[data-s="1"]{background:var(--blue)}
+  .status[data-s="2"]{background:var(--amber)}
+  .status[data-s="3"]{background:var(--teal)}
+  .status:hover{filter:brightness(1.05)}
+  .status .ico{font-size:14px}
+  .note-btn{
+    background:#F2EDE2;border:none;border-radius:9px;width:34px;height:34px;
+    cursor:pointer;font-size:14px;flex-shrink:0;transition:.15s;
+  }
+  .note-btn:hover{background:#E8E1D2}
+  .note-btn.has{background:var(--ink);color:#fff}
+  .note-area{
+    margin-top:10px;width:100%;border:1px solid var(--line2);border-radius:9px;
+    padding:9px 11px;font-family:inherit;font-size:13px;resize:vertical;min-height:60px;
+    color:var(--ink);display:none;
+  }
+  .note-area:focus{outline:none;border-color:var(--coral)}
+  .note-area.open{display:block}
+
+  .empty{text-align:center;padding:50px 20px;color:var(--slate);font-weight:600}
+
+  /* Legend */
+  .legend{display:flex;flex-wrap:wrap;gap:16px;margin:18px 0 4px;font-size:12.5px;color:var(--slate);font-weight:600}
+  .legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+
+  footer{text-align:center;color:var(--slate);font-size:12px;margin-top:34px;font-weight:500;line-height:1.7}
+
+  @media(max-width:640px){
+    .dash{grid-template-columns:1fr;text-align:center}
+    .bars{margin-top:4px}
+    h1{font-size:24px}
+    .grid{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">PAGODA · OPIC 노잼 50강</div>
+    <h1>OPIC 스터디 트래커 <span class="dim">/ 50강 완주 프로젝트</span></h1>
+  </header>
+
+  <!-- Dashboard -->
+  <section class="dash">
+    <div class="ring-wrap">
+      <div class="ring">
+        <svg width="128" height="128" viewBox="0 0 128 128">
+          <circle cx="64" cy="64" r="56" fill="none" stroke="#F0EBE0" stroke-width="12"/>
+          <circle id="ringFill" cx="64" cy="64" r="56" fill="none" stroke="var(--teal)" stroke-width="12"
+                  stroke-linecap="round" stroke-dasharray="351.86" stroke-dashoffset="351.86"
+                  style="transition:stroke-dashoffset .7s cubic-bezier(.22,1,.36,1)"/>
+        </svg>
+        <div class="pct"><b id="ringPct">0%</b><span>복습 완료</span></div>
+      </div>
+      <div class="ring-label"><span id="doneCount">0</span> / 50강 마스터</div>
+    </div>
+
+    <div class="bars">
+      <div class="bar-row">
+        <div class="top">
+          <span class="name"><span class="dot" style="background:var(--blue)"></span>강의 수강</span>
+          <span class="val tnum" id="lblWatch">0 / 50</span>
+        </div>
+        <div class="track"><div class="fill" id="barWatch" style="background:var(--blue)"></div></div>
+      </div>
+      <div class="bar-row">
+        <div class="top">
+          <span class="name"><span class="dot" style="background:var(--amber)"></span>말하기 연습</span>
+          <span class="val tnum" id="lblSpeak">0 / 50</span>
+        </div>
+        <div class="track"><div class="fill" id="barSpeak" style="background:var(--amber)"></div></div>
+      </div>
+      <div class="bar-row">
+        <div class="top">
+          <span class="name"><span class="dot" style="background:var(--teal)"></span>복습 완료</span>
+          <span class="val tnum" id="lblDone">0 / 50</span>
+        </div>
+        <div class="track"><div class="fill" id="barDone" style="background:var(--teal)"></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Meta -->
+  <div class="meta">
+    <div class="chip-stat">
+      <span class="k">시험까지</span>
+      <span class="v tnum" id="dday">D-—</span>
+    </div>
+    <div class="chip-stat">
+      <span class="k">시험 날짜</span>
+      <input type="date" id="examInput">
+    </div>
+    <div class="chip-stat">
+      <span class="k">목표 등급</span>
+      <select id="gradeInput">
+        <option>NH</option><option>IL</option><option>IM1</option><option>IM2</option>
+        <option>IM3</option><option selected>IH</option><option>AL</option>
+      </select>
+    </div>
+    <div class="chip-stat">
+      <span class="k">연속 학습</span>
+      <span class="v tnum"><span id="streak">0</span><small>일째 🔥</small></span>
+    </div>
+  </div>
+
+  <div class="pace ok" id="pace">시험 날짜를 입력하면 하루에 몇 강씩 복습해야 할지 알려드릴게요!</div>
+
+  <!-- Controls -->
+  <div class="controls">
+    <div class="filters" id="filters">
+      <button class="filter active" data-f="all">전체</button>
+      <button class="filter" data-f="0">미수강</button>
+      <button class="filter" data-f="1">수강함</button>
+      <button class="filter" data-f="2">말하기 중</button>
+      <button class="filter" data-f="3">복습 완료</button>
+      <button class="filter" data-f="star">⭐ 중요</button>
+    </div>
+    <div class="spacer"></div>
+    <button class="ghost" id="expBtn">백업 저장</button>
+    <button class="ghost" id="impBtn">백업 불러오기</button>
+    <button class="ghost danger" id="resetBtn">초기화</button>
+    <input type="file" id="impFile" accept="application/json" hidden>
+  </div>
+
+  <div class="legend">
+    <span><i style="background:#A9A293"></i>미수강</span>
+    <span><i style="background:var(--blue)"></i>강의 들음</span>
+    <span><i style="background:var(--amber)"></i>입으로 말하기 연습</span>
+    <span><i style="background:var(--teal)"></i>복습까지 완료</span>
+    <span style="color:var(--coral)">⭐ 약한 부분 표시</span>
+  </div>
+
+  <!-- Grid -->
+  <div class="grid" id="grid"></div>
+  <div class="empty" id="empty" style="display:none">해당하는 강의가 없어요. 필터를 바꿔보세요!</div>
+
+  <footer>
+    클릭 한 번으로 단계가 넘어가요 · 미수강 → 들음 → 말하기 → 복습완료 → 다시 미수강<br>
+    진행 상황은 자동으로 저장됩니다 · 강의 제목은 직접 입력해서 쓰세요
+  </footer>
+</div>
+
+<script>
+const TOTAL = 50;
+const KEY = "opic-nojam-tracker-v1";
+const STATES = [
+  {label:"미수강",   ico:"○"},
+  {label:"강의 들음", ico:"🎧"},
+  {label:"말하기 연습",ico:"🗣️"},
+  {label:"복습 완료", ico:"✅"},
+];
+
+// ---- storage adapter: works in Claude artifact (window.storage) AND when deployed (localStorage) ----
+const Store = {
+  async get(k){
+    if(window.storage && window.storage.get){
+      try{ const r = await window.storage.get(k); return r ? r.value : null; }catch(e){ return null; }
+    }
+    try{ return localStorage.getItem(k); }catch(e){ return null; }
+  },
+  async set(k,v){
+    if(window.storage && window.storage.set){
+      try{ await window.storage.set(k,v); return; }catch(e){}
+    }
+    try{ localStorage.setItem(k,v); }catch(e){}
+  }
+};
+
+let data = null;
+let filter = "all";
+
+function freshData(){
+  return {
+    grade:"IH",
+    examDate:"",
+    streak:0,
+    lastActive:"",
+    lectures: Array.from({length:TOTAL}, (_,i)=>({n:i+1, title:"", s:0, star:false, note:""}))
+  };
+}
+
+function todayStr(){ const d=new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
+function daysBetween(a,b){ return Math.round((new Date(b)-new Date(a))/86400000); }
+
+function bumpStreak(){
+  const t = todayStr();
+  if(data.lastActive === t) return;
+  if(data.lastActive){
+    const gap = daysBetween(data.lastActive, t);
+    data.streak = gap === 1 ? data.streak + 1 : 1;
+  } else {
+    data.streak = 1;
+  }
+  data.lastActive = t;
+}
+
+async function save(){ await Store.set(KEY, JSON.stringify(data)); }
+
+async function load(){
+  const raw = await Store.get(KEY);
+  if(raw){
+    try{ data = JSON.parse(raw); }catch(e){ data = freshData(); }
+    if(!data.lectures || data.lectures.length!==TOTAL) data = freshData();
+  } else {
+    data = freshData();
+  }
+  render();
+}
+
+function render(){
+  // stats
+  const watch = data.lectures.filter(l=>l.s>=1).length;
+  const speak = data.lectures.filter(l=>l.s>=2).length;
+  const done  = data.lectures.filter(l=>l.s>=3).length;
+  setBar("barWatch","lblWatch",watch);
+  setBar("barSpeak","lblSpeak",speak);
+  setBar("barDone","lblDone",done);
+
+  const pct = Math.round(done/TOTAL*100);
+  document.getElementById("ringPct").textContent = pct+"%";
+  document.getElementById("doneCount").textContent = done;
+  const C = 351.86;
+  document.getElementById("ringFill").style.strokeDashoffset = C - (C*done/TOTAL);
+
+  document.getElementById("streak").textContent = data.streak;
+  document.getElementById("gradeInput").value = data.grade;
+  document.getElementById("examInput").value = data.examDate;
+
+  // d-day + pace
+  const pace = document.getElementById("pace");
+  const dday = document.getElementById("dday");
+  if(data.examDate){
+    const left = daysBetween(todayStr(), data.examDate);
+    dday.textContent = left>0 ? "D-"+left : (left===0 ? "D-DAY" : "D+"+Math.abs(left));
+    const remain = TOTAL - done;
+    if(left>0 && remain>0){
+      const perDay = Math.ceil(remain/left);
+      pace.className = "pace ok";
+      pace.innerHTML = "🎯 시험까지 <b>"+left+"일</b> · 남은 <b>"+remain+"강</b>을 끝내려면 하루에 <b>"+perDay+"강</b>씩 복습 완료하면 딱 맞아요!";
+    } else if(remain===0){
+      pace.className = "pace ok";
+      pace.innerHTML = "🎉 50강 전부 복습 완료! 이제 실전 모의고사 위주로 감각만 유지하세요!";
+    } else {
+      pace.className = "pace";
+      pace.innerHTML = "⏰ 시험일이 지났거나 임박했어요. 남은 <b>"+remain+"강</b>은 핵심만 빠르게 훑고 자주 틀린 ⭐ 위주로 정리해요!";
+    }
+  } else {
+    dday.textContent = "D-—";
+    pace.className = "pace ok";
+    pace.innerHTML = "시험 날짜를 입력하면 하루에 몇 강씩 복습해야 할지 알려드릴게요!";
+  }
+
+  // grid
+  const grid = document.getElementById("grid");
+  const list = data.lectures.filter(l=>{
+    if(filter==="all") return true;
+    if(filter==="star") return l.star;
+    return l.s === Number(filter);
+  });
+  document.getElementById("empty").style.display = list.length ? "none" : "block";
+  grid.innerHTML = "";
+  list.forEach(l=>grid.appendChild(card(l)));
+}
+
+function setBar(barId,lblId,v){
+  document.getElementById(barId).style.width = (v/TOTAL*100)+"%";
+  document.getElementById(lblId).textContent = v+" / "+TOTAL;
+}
+
+function card(l){
+  const idx = l.n - 1;
+  const el = document.createElement("div");
+  el.className = "lec" + (l.star?" star-on":"");
+  el.dataset.s = l.s;
+
+  const head = document.createElement("div");
+  head.className = "head";
+  head.innerHTML =
+    '<span class="num">'+l.n+'강</span>'+
+    '<input class="title-in" placeholder="강의 주제 입력" value="'+escapeAttr(l.title)+'">'+
+    '<button class="star" title="중요 표시">★</button>';
+
+  const foot = document.createElement("div");
+  foot.className = "foot";
+  const st = STATES[l.s];
+  foot.innerHTML =
+    '<button class="status" data-s="'+l.s+'"><span class="ico">'+st.ico+'</span>'+st.label+'</button>'+
+    '<button class="note-btn'+(l.note?' has':'')+'" title="메모">✎</button>';
+
+  const note = document.createElement("textarea");
+  note.className = "note-area" + (l.note?"":"");
+  note.placeholder = "이 강의에서 막힌 표현, 외울 패턴, 다시 들을 부분…";
+  note.value = l.note;
+
+  el.append(head, foot, note);
+
+  // handlers
+  head.querySelector(".title-in").addEventListener("input", e=>{ data.lectures[idx].title=e.target.value; save(); });
+  head.querySelector(".star").addEventListener("click", ()=>{ data.lectures[idx].star=!l.star; bumpStreak(); save(); render(); });
+  foot.querySelector(".status").addEventListener("click", ()=>{
+    data.lectures[idx].s = (l.s+1)%4;
+    bumpStreak(); save(); render();
+  });
+  foot.querySelector(".note-btn").addEventListener("click", ()=> note.classList.toggle("open"));
+  note.addEventListener("input", e=>{
+    data.lectures[idx].note = e.target.value;
+    foot.querySelector(".note-btn").classList.toggle("has", !!e.target.value);
+    save();
+  });
+  return el;
+}
+
+function escapeAttr(s){ return (s||"").replace(/"/g,"&quot;"); }
+
+// ---- controls ----
+document.getElementById("filters").addEventListener("click", e=>{
+  const b = e.target.closest(".filter"); if(!b) return;
+  filter = b.dataset.f;
+  document.querySelectorAll(".filter").forEach(f=>f.classList.toggle("active", f===b));
+  render();
+});
+document.getElementById("examInput").addEventListener("change", e=>{ data.examDate=e.target.value; save(); render(); });
+document.getElementById("gradeInput").addEventListener("change", e=>{ data.grade=e.target.value; save(); });
+
+document.getElementById("expBtn").addEventListener("click", ()=>{
+  const blob = new Blob([JSON.stringify(data,null,2)], {type:"application/json"});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "opic-tracker-backup-"+todayStr()+".json";
+  a.click();
+});
+document.getElementById("impBtn").addEventListener("click", ()=> document.getElementById("impFile").click());
+document.getElementById("impFile").addEventListener("change", e=>{
+  const f = e.target.files[0]; if(!f) return;
+  const r = new FileReader();
+  r.onload = ()=>{ try{ const d=JSON.parse(r.result); if(d.lectures&&d.lectures.length===TOTAL){ data=d; save(); render(); } else alert("올바른 백업 파일이 아니에요."); }catch(err){ alert("파일을 읽을 수 없어요."); } };
+  r.readAsText(f);
+});
+document.getElementById("resetBtn").addEventListener("click", ()=>{
+  if(confirm("모든 진행 상황이 지워져요. 정말 초기화할까요?")){ data=freshData(); save(); filter="all"; document.querySelectorAll('.filter').forEach((f,i)=>f.classList.toggle('active',i===0)); render(); }
+});
+
+load();
+</script>
+</body>
+</html>
